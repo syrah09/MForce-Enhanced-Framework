@@ -126,6 +126,26 @@ function testMobileNavToggle() {
   assert.equal(document.activeElement, outside);
 }
 
+function testMotionPreference() {
+  for (const reduced of [false, true]) {
+    const env = environment();
+    const top = new Element();
+    let disabled, scroll;
+    env.document.querySelector = selector => selector === '.back-to-top' ? top : null;
+    env.context.matchMedia = query => {
+      assert.equal(query, '(prefers-reduced-motion: reduce)');
+      return { matches: reduced };
+    };
+    env.context.AOS = { init(options) { disabled = options.disable; } };
+    env.context.window.scrollTo = options => { scroll = options; };
+    runScript('site.js', env);
+    top.click();
+    assert.equal(disabled, reduced);
+    assert.equal(scroll.top, 0);
+    assert.equal(scroll.behavior, reduced ? 'instant' : 'smooth');
+  }
+}
+
 function testCopyButton() {
   const env = environment();
   const code = new Element();
@@ -142,5 +162,6 @@ function testCopyButton() {
 }
 
 testMobileNavToggle();
+testMotionPreference();
 testCopyButton();
 console.log('MForce site interaction smoke tests: PASS');

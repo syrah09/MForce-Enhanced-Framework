@@ -265,6 +265,17 @@ class WebsiteTests(unittest.TestCase):
                     for selectors, declarations in rules
                 ), f"{selector} still moves with reduced motion")
 
+    def test_reduced_motion_keeps_content_visible_without_smooth_scrolling(self):
+        css = (WEB / "css/site.css").read_text(encoding="utf-8")
+        normal, reduced = re.split(r"@media\s*\(prefers-reduced-motion:\s*reduce\)", css, maxsplit=1)
+        reduced = reduced.split("\n}", 1)[0]
+        self.assertRegex(normal, r"html\s*\{[^}]*scroll-behavior:\s*smooth")
+        self.assertRegex(reduced, r"html\s*\{[^}]*scroll-behavior:\s*auto")
+        self.assertRegex(reduced, r"\[data-aos\]\s*\{[^}]*opacity:\s*1\b")
+        self.assertRegex(reduced, r"\[data-aos\]\s*\{[^}]*transform:\s*none")
+        for prop in ("transition-duration", "animation-duration"):
+            self.assertRegex(reduced, prop + r":\s*(?:0(?:s|ms)?|0?\.01ms)\s*(?:!important)?;")
+
     def test_accessibility_features_present(self):
         self.assertIn('class="skip-link"', self.markup)
         self.assertIn('aria-label="Main navigation"', self.markup)
