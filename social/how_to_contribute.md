@@ -42,10 +42,11 @@ sudo apt update
 sudo apt install git bash jq python3 coreutils ncurses-bin iproute2
 ```
 
-Run MForce and its tests:
+Run the suite from the repository root in an isolated checkout. See the
+[local testing guide](../docs/LOCAL_TESTS.md) for prerequisites, focused
+checks and how to interpret skips.
 
 ```bash
-bash xrm742.sh
 python3 -m unittest discover -s tests -v
 ```
 
@@ -59,7 +60,7 @@ done
 find src -name '*.sh' -exec bash -c '
     for script do bash -n "$script" || exit 1; done
 ' _ {} +
-node --check web/js/main.js
+python3 -m unittest discover -s tests -p test_website.py -k javascript -v
 ```
 
 ## Project layout
