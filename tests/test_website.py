@@ -6,7 +6,7 @@ import unittest
 from collections import Counter
 from html.parser import HTMLParser
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 WEB = ROOT / "web"
@@ -46,11 +46,15 @@ class SiteParser(HTMLParser):
             self.assets.append(attrs["href"])
         if tag == "img":
             alt = attrs.get("alt")
+            src = (attrs.get("src") or "").split("?", 1)[0].split("#", 1)[0]
+            filename = unquote(src.rsplit("/", 1)[-1])
             line, _ = self.getpos()
             if alt is None:
                 self.image_alt_errors.append((line, "missing alt value"))
             elif alt and not alt.strip():
                 self.image_alt_errors.append((line, "whitespace-only alt"))
+            elif alt and "." in filename and alt.strip().casefold() == filename.casefold():
+                self.image_alt_errors.append((line, "alt repeats the image filename"))
             elif alt == "" and (attrs.get("role") or "").strip().lower() == "img":
                 labels = ("aria-label", "aria-labelledby")
                 if not any((attrs.get(key) or "").strip() for key in labels):
@@ -63,9 +67,10 @@ class SiteParser(HTMLParser):
 
 
 def public_html_files(root):
-    """Include root redirects and the multi-page site under web/."""
+    """Check redirects, the main site and optional Academy pages."""
     return sorted({*root.glob("*.html"),
-                   *(root / "web").rglob("*.html")})
+                   *(root / "web").rglob("*.html"),
+                   *(root / "academy").rglob("*.html")})
 
 
 def unsafe_blank_links(markup):
@@ -110,6 +115,14 @@ class WebsiteTests(unittest.TestCase):
         parser.close()
         self.assertEqual([line for line, _ in parser.image_alt_errors], [4, 5, 6, 7])
 
+    def test_image_alt_rejects_filename_but_allows_a_description(self):
+        parser = SiteParser()
+        parser.feed('<img src="img/step%201.png?v=2" alt="Step 1.PNG">\n'
+                    '<img src="img/step%201.png" alt="Select the Settings tab">\n'
+                    '<img src="decoration.svg" alt="">')
+        parser.close()
+        self.assertEqual(parser.image_alt_errors, [(1, "alt repeats the image filename")])
+
     def test_target_blank_links_use_safe_rel_attributes(self):
         pages = public_html_files(ROOT)
         self.assertTrue(pages, "No public HTML pages found")
@@ -150,6 +163,10 @@ class WebsiteTests(unittest.TestCase):
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text('<a target="_blank">Unsafe</a>', encoding="utf-8")
             self.assertEqual(set(public_html_files(root)), set(expected))
+            lesson = root / "academy" / "course" / "lesson.html"
+            lesson.parent.mkdir(parents=True)
+            lesson.touch()
+            self.assertEqual(set(public_html_files(root)), {*expected, lesson})
 
     def test_homepage_headings_and_landmarks(self):
         self.assertEqual(self.parser.main_ids, ["main"])
