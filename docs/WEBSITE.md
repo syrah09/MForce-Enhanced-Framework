@@ -77,6 +77,17 @@ in indentation by file and line. It runs even when Node.js is unavailable.
 The separate interaction test runs `site.js` with a simulated DOM. No npm
 install is needed.
 
+## Viewport regression check
+
+Use the [viewport checklist](../social/website-viewport-checklist.md) on
+all five pages at 100% zoom. Record the browser and commit for each run.
+
+| Size in CSS pixels | Check |
+| --- | --- |
+| 320 × 640 and 390 × 844 | Check wrapping, focus, contrast and the collapsed menu. |
+| 760 × 900 and 761 × 900 | Check both sides of the navigation breakpoint. |
+| 1280 × 800 | Check the full header and the order of keyboard navigation. |
+
 ## Preview locally
 
 Because `web/js/auth.js` is loaded as an ES module (`type="module"`), preview the site over HTTP rather than opening the HTML files directly with `file://`.
