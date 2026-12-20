@@ -31,6 +31,30 @@ committee, SLA or compliance certification.
 6. Confirm README/manual commands, docs and CHANGELOG are accurate.
 7. Check license and attribution; verify any AI-generated content.
 
+## Troubleshooting
+
+**A check fails in CI. Did this change cause it?**
+
+Find the first failing test and rerun its file from the repository root.
+For example, use `python3 -m unittest discover -s tests -p test_website.py -v`
+for the website. Run the same command on the base commit in a separate
+checkout with the same dependencies. Include both results in the review.
+
+**Why did the website checks pass without running JavaScript?**
+
+The [website tests](../tests/test_website.py) skip syntax and interaction
+checks when Node.js is unavailable. Check `node --version` in the test
+environment, install Node.js if needed and rerun the website tests. Read
+the skip count and check keyboard navigation in a browser as well.
+
+**Why does a statistics badge still show the previous count?**
+
+Check the [statistics workflow](../.github/workflows/repository-stats.yml)
+for the latest commit on `main`. Compare the relevant JSON file on
+`repo-stats` with the displayed badge. If the JSON is current, allow
+time for the image cache to refresh. If it is stale, inspect the workflow
+log for a failed publish step or unchanged counts.
+
 ## Suggested release procedure
 
 - Review and merge tested changes to `main`.
