@@ -12,11 +12,13 @@
       menu.setAttribute('aria-expanded', 'false');
       menu.setAttribute('aria-label', 'Open navigation');
     };
-    menu.addEventListener('click', () => {
+    menu.addEventListener('click', (event) => {
       const open = menu.getAttribute('aria-expanded') !== 'true';
       nav.classList.toggle('open', open);
       menu.setAttribute('aria-expanded', String(open));
       menu.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
+      // Links precede the toggle in tab order. Keyboard clicks have zero detail.
+      if (open && event.detail === 0) nav.querySelector('a[href]')?.focus();
     });
     nav.querySelectorAll('a').forEach((a) => a.addEventListener('click', close));
     document.addEventListener('keydown', (e) => {
