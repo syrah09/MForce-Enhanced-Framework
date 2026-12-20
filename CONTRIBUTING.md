@@ -1,43 +1,36 @@
 # Contributing to MForce Enhanced Framework
 
-We welcome reproducible bug fixes, Termux/Linux compatibility work, new
-well-scoped modules, accessibility improvements, documentation and privacy
-reviews.
+We welcome bug fixes, compatibility improvements for Termux and Linux,
+accessibility work, documentation, privacy reviews and focused new modules.
 
-**Start here:** [Full contribution guide](social/how_to_contribute.md).
-
-**First time here?** Follow [START_HERE.md](START_HERE.md) for a short visitor guide, a [filtered list of beginner-friendly issues](https://github.com/GotUrBack-Public/MForce-Enhanced-Framework/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22), and a six-step first-PR checklist.
+For your first pull request, see the [six-step checklist](START_HERE.md).
+The [contributor guide](social/how_to_contribute.md) covers setup, testing
+and the project layout.
 
 ## Good first issues
 
-New to the project? Start with an open issue labeled
+Start with an open issue labeled
 [`good first issue`](https://github.com/GotUrBack-Public/MForce-Enhanced-Framework/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22).
-These are small, well-scoped tasks that should not need deep knowledge of the
-codebase. Other labels that help you choose:
+Use the other labels to narrow your search.
 
-- `up-for-grabs` — available for a contributor to pick up.
-- `help wanted` — the maintainers welcome outside help on this issue.
-- `difficulty:easy` and `size:small` — a simpler task or a small change.
-- `type:docs` or `topic:docs` — a documentation change, often a good first
-  contribution if you are still learning the project.
+- `up-for-grabs` means the issue is available to claim.
+- `help wanted` means maintainers welcome help from contributors.
+- `difficulty:easy` describes complexity. `size:small` describes scope.
+- `type:docs` and `topic:docs` identify documentation work.
 
-To pick your first issue:
+Choose an unassigned issue and check for an existing pull request. Read
+the issue and the files it mentions, then leave a comment describing the
+change you plan to make. Ask about unclear requirements before starting.
 
-1. Choose an issue that is not already assigned, and check that no open pull
-   request already addresses it.
-2. Read the issue, the files it mentions, and this guide before you start.
-3. Leave a comment on the issue saying you would like to work on it, so two
-   people do not duplicate the same work.
-4. Keep the change focused on that one issue. If anything is unclear, ask on
-   the issue instead of guessing — especially for anything security-related.
+## From issue to pull request
 
-## Quick path
-
-1. Review existing issues and the project's security and conduct policies.
-2. Fork the repository and create a descriptive branch.
-3. Make a focused change with tests and accurate documentation.
+1. Review the project’s security and conduct policies below.
+2. Fork the repository and create a branch with a descriptive name.
+3. Keep the change focused on one issue. Update tests and documentation
+   to match the behavior.
 4. Run `python3 -m unittest discover -s tests -v`.
-5. Submit a pull request using the checklist and disclose material AI help.
+5. Follow the [pull request checklist](.github/PULL_REQUEST_TEMPLATE.md).
+   Link the issue, report test results and disclose material AI assistance.
 
 Do not post secrets, private scan output or vulnerability details publicly.
 For sensitive findings, follow [SECURITY.md](SECURITY.md). For project data
