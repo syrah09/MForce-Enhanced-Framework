@@ -77,6 +77,11 @@ def unsafe_blank_links(markup):
                 (link["rel"] or "").lower().split())]
 
 
+# Static guard for direct browser requests in first-party scripts. This does
+# not execute JavaScript or inspect requests made inside third-party libraries.
+DIRECT_REQUEST = re.compile(r"\b(?:XMLHttpRequest\b|(?:fetch|WebSocket)\s*\()")
+
+
 class WebsiteTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -219,8 +224,24 @@ class WebsiteTests(unittest.TestCase):
         self.assertRegex(self.markup, r'auth\.js\?v=\d+')
 
     def test_site_never_performs_network_scans(self):
-        script = (WEB / "js/site.js").read_text(encoding="utf-8")
-        self.assertNotRegex(script, r"\bfetch\s*\(|XMLHttpRequest|WebSocket\s*\(")
+        scripts = sorted((WEB / "js").rglob("*.js"))
+        self.assertTrue(scripts, "No first-party scripts found")
+        failures = []
+        for script in scripts:
+            source = script.read_text(encoding="utf-8")
+            for match in DIRECT_REQUEST.finditer(source):
+                line = source.count("\n", 0, match.start()) + 1
+                failures.append(f"{script.relative_to(ROOT)}:{line}: {match.group().strip()}")
+        if failures:
+            self.fail("Review direct network calls:\n" + "\n".join(failures))
+
+    def test_direct_request_detection(self):
+        for source in ("window.fetch (", "new XMLHttpRequest()", "new WebSocket\n("):
+            with self.subTest(source=source):
+                self.assertRegex(source, DIRECT_REQUEST)
+        for source in ("prefetch()", "FakeXMLHttpRequest()", "WebSocketLabel"):
+            with self.subTest(source=source):
+                self.assertNotRegex(source, DIRECT_REQUEST)
 
     def test_muted_text_contrast(self):
         """WCAG 2.2 SC 1.4.3 for normal text on the site's opaque surfaces."""
