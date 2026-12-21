@@ -21,7 +21,7 @@ class Element {
     this.classList = { add() {}, remove() {}, toggle() {} };
   }
   addEventListener(name, fn) { (this.listeners[name] ??= []).push(fn); }
-  click() { for (const fn of this.listeners.click || []) fn({ target: this, preventDefault() {}, stopPropagation() {} }); }
+  click(detail = 1) { for (const fn of this.listeners.click || []) fn({ target: this, detail, preventDefault() {}, stopPropagation() {} }); }
   fire(name) { for (const fn of this.listeners[name] || []) fn({ target: this }); }
   setAttribute(key, value) { this.attrs[key] = value; }
   getAttribute(key) { return this.attrs[key]; }
@@ -88,9 +88,11 @@ function testMobileNavToggle() {
   const nav = new Element();
   const link = new Element();
   nav.querySelectorAll = () => [link];
+  nav.querySelector = selector => selector === 'a[href]' ? link : null;
   nav.contains = element => element === link;
   const { document } = env;
   menu.focus = () => { document.activeElement = menu; };
+  link.focus = () => { document.activeElement = link; };
   let keydown;
   document.addEventListener = (name, handler) => {
     if (name === 'keydown') keydown = handler;
@@ -107,8 +109,9 @@ function testMobileNavToggle() {
   menu.click();
   assert.equal(menu.getAttribute('aria-expanded'), 'false');
 
-  menu.click();
-  document.activeElement = link;
+  menu.focus();
+  menu.click(0);
+  assert.equal(document.activeElement, link, 'Keyboard opening should reach the first link');
   keydown({ key: 'Tab', target: link });
   assert.equal(menu.getAttribute('aria-expanded'), 'true');
   assert.equal(document.activeElement, link);
@@ -118,7 +121,8 @@ function testMobileNavToggle() {
   assert.equal(document.activeElement, menu, 'Escape should return focus to the menu button');
 
   // An open menu must not take focus from a control outside the navigation.
-  menu.click();
+  menu.click(1);
+  assert.equal(document.activeElement, menu, 'Pointer opening should not redirect focus');
   const outside = new Element();
   document.activeElement = outside;
   keydown({ key: 'Escape', target: outside });
